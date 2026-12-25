@@ -1,27 +1,44 @@
 {
   "name": "@waelio/sockets",
-  "version": "1.0.0",
-  "description": "Lightweight, typed native WebSocket client with auto-reconnect, heartbeat, and event routing",
+  "version": "1.1.0",
+  "description": "Lightweight, typed native WebSocket client with auto-reconnect, outbound queueing, heartbeat timeout detection, and event routing",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "./dist-cjs/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist-cjs/index.d.ts",
+        "default": "./dist-cjs/index.js"
+      },
+      "default": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
     }
   },
   "files": [
     "dist",
+    "dist-cjs",
     "README.md"
   ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
-    "clean": "rm -rf dist",
+    "clean": "node scripts/clean.mjs",
     "prebuild": "npm run clean",
-    "prepublishOnly": "npm run build",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node scripts/postbuild.mjs",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "repository": {
     "type": "git",
@@ -33,7 +50,10 @@
     "waelio",
     "socket",
     "realtime",
-    "client"
+    "client",
+    "reconnect",
+    "heartbeat",
+    "zero-dependency"
   ],
   "author": {
     "name": "Wael Wahbeh",
@@ -49,8 +69,10 @@
   },
   "homepage": "https://github.com/waelio/Sockets#readme",
   "devDependencies": {
-    "@types/node": "^26.1.0",
-    "ts-node": "^10.9.2",
-    "typescript": "^6.0.3"
+    "@types/node": "^22.15.0",
+    "@types/ws": "^8.18.1",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.2",
+    "ws": "^8.18.1"
   }
 }
